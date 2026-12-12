@@ -1,0 +1,145 @@
+<Window x:Class="wpf_ui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:wpf_ui"
+        Title="酒鬼女神的酒诡计 修改器" Height="760" Width="600"
+        MinWidth="520" MinHeight="640" MaxWidth="1100" MaxHeight="1100"
+        ResizeMode="CanResize" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBg}"
+        FontFamily="Microsoft YaHei UI">
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 顶栏 -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <Button x:Name="BtnTheme" DockPanel.Dock="Right" Content="深色" Width="64"
+                    Style="{StaticResource Btn}" Click="BtnTheme_Click"/>
+            <Button x:Name="BtnRefresh" DockPanel.Dock="Right" Content="刷新" Width="60"
+                    Style="{StaticResource Btn}" Click="BtnRefresh_Click"/>
+            <TextBlock x:Name="TxtStatus" Text="● 未连接" FontWeight="Bold" FontSize="13"
+                       Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+        </DockPanel>
+
+        <!-- 标签页 -->
+        <TabControl Grid.Row="1" x:Name="Tabs" BorderThickness="0" Background="Transparent"
+                    Foreground="{DynamicResource TextPrimary}">
+
+            <!-- ===== 属性 ===== -->
+            <TabItem Header="属性">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,8,4,0">
+                    <StackPanel>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="资源" Style="{StaticResource GroupTitle}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <TextBlock Text="金币" Style="{StaticResource RowLabel}"/>
+                                    <TextBox x:Name="TxtCoin" Width="150" Style="{StaticResource Field}"/>
+                                    <CheckBox x:Name="ChkCoin" Content="锁定" Style="{StaticResource Chk}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="蜡烛" Style="{StaticResource RowLabel}"/>
+                                    <TextBox x:Name="TxtLp" Width="70" Style="{StaticResource Field}"/>
+                                    <CheckBox x:Name="ChkLp" Content="锁定" Style="{StaticResource Chk}"/>
+                                    <TextBlock x:Name="TxtLpMax" Text="上限 -" VerticalAlignment="Center"
+                                               Margin="12,0,0,0" Foreground="{DynamicResource TextSecondary}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="玩家醉意" Style="{StaticResource GroupTitle}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <TextBlock Text="当前" Style="{StaticResource RowLabel}"/>
+                                    <TextBox x:Name="TxtAlc" Width="110" Style="{StaticResource Field}"/>
+                                    <CheckBox x:Name="ChkAlc" Content="锁定" Style="{StaticResource Chk}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="上限" Style="{StaticResource RowLabel}"/>
+                                    <TextBox x:Name="TxtAmax" Width="110" Style="{StaticResource Field}"/>
+                                    <CheckBox x:Name="ChkAmax" Content="锁定" Style="{StaticResource Chk}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="对手醉意" Style="{StaticResource GroupTitle}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <TextBlock Text="当前" Style="{StaticResource RowLabel}"/>
+                                    <TextBox x:Name="TxtFamAlc" Width="110" Style="{StaticResource Field}"/>
+                                    <CheckBox x:Name="ChkFamAlc" Content="锁定" Style="{StaticResource Chk}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="上限" Style="{StaticResource RowLabel}"/>
+                                    <TextBox x:Name="TxtFamAmax" Width="110" Style="{StaticResource Field}"/>
+                                    <CheckBox x:Name="ChkFamAmax" Content="锁定" Style="{StaticResource Chk}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="酒杯度数" Style="{StaticResource GroupTitle}"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBox x:Name="TxtG1" Width="64" Style="{StaticResource Field}" Margin="0,0,8,0"/>
+                                    <TextBox x:Name="TxtG2" Width="64" Style="{StaticResource Field}" Margin="0,0,8,0"/>
+                                    <TextBox x:Name="TxtG3" Width="64" Style="{StaticResource Field}"/>
+                                    <TextBlock x:Name="TxtBoardHint" Text="" VerticalAlignment="Center"
+                                               Margin="12,0,0,0" Foreground="{DynamicResource TextSecondary}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ===== 卡牌 ===== -->
+            <TabItem Header="卡牌">
+                <Grid Margin="0,8,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <WrapPanel Grid.Row="0" Margin="0,0,0,8">
+                        <Button x:Name="BtnAdd" Content="添加…" Style="{StaticResource BtnAccent}" Click="BtnAdd_Click"/>
+                        <Button x:Name="BtnDel" Content="删除" Style="{StaticResource Btn}" Click="BtnDel_Click"/>
+                        <Button x:Name="BtnDup" Content="复制" Style="{StaticResource Btn}" Click="BtnDup_Click"/>
+                    </WrapPanel>
+
+                    <ListView x:Name="DeckList" Grid.Row="1" SelectionMode="Extended"
+                              Background="{DynamicResource CardBg}"
+                              Foreground="{DynamicResource TextPrimary}"
+                              BorderBrush="{DynamicResource CardBorder}"
+                              BorderThickness="1">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="序号" Width="56" DisplayMemberBinding="{Binding Index}"/>
+                                <GridViewColumn Header="ID" Width="52" DisplayMemberBinding="{Binding Id}"/>
+                                <GridViewColumn Header="名称" Width="360" x:Name="ColName" DisplayMemberBinding="{Binding Name}"/>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+
+                    <TextBlock x:Name="LblCardInfo" Grid.Row="2" Margin="0,8,0,0" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextSecondary}"/>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- 日志 -->
+        <TextBox x:Name="TxtLog" Grid.Row="2" Height="92" Margin="0,10,0,0" IsReadOnly="True"
+                 VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap"
+                 Background="{DynamicResource CardBg}" Foreground="{DynamicResource TextSecondary}"
+                 BorderBrush="{DynamicResource CardBorder}" FontSize="12" FontFamily="Consolas"/>
+    </Grid>
+</Window>
