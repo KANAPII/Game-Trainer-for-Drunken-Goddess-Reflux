@@ -1,4 +1,5 @@
 **PUKEY_GODDESS_SHOT_TRICK**（酒鬼女神的酒诡）的外部修改器，由一个 UE4SS Lua mod 和一个独立小窗口组成。
+内置 简体中文、English、日本語
 
 <img width="586" height="753" alt="image" src="https://github.com/user-attachments/assets/9c8670ea-e1da-453e-b927-8539413f0bee" />
 
