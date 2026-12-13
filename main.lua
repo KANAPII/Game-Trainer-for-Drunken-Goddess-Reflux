@@ -705,7 +705,7 @@ local function writeBoardDump()
                 for i = 1, #sorted do
                     local info = drinkInfo(sorted[i])
                     local digit, rawIdx = drinkDigit(sorted[i])
-                    parts[#parts + 1] = string.format("槽%d=%s(idx=%s a=%d)",
+                    parts[#parts + 1] = string.format("slot%d=%s(idx=%s a=%d)",
                         i, tostring(digit or "?"), tostring(rawIdx or "-"), info.a)
                 end
                 lines[#lines + 1] = "  display L->R: " .. table.concat(parts, "  ")
@@ -894,12 +894,12 @@ end
 
 local function doCardAdd(id)
     local sub = getSub()
-    if not sub then return false, "找不到存档子系统" end
+    if not sub then return false, "save subsystem not found" end
     local card = findCardById(id)
-    if not card then return false, "该卡尚未加载（游戏里还没见过）" end
+    if not card then return false, "card not loaded yet (not seen in game)" end
     local ok = pcall(function() sub:AddCurrentSkillItem(card) end)
     if ok then dumpCards() end
-    return ok, ok and nil or "AddCurrentSkillItem 失败"
+    return ok, ok and nil or "AddCurrentSkillItem failed"
 end
 
 -- 按资产全名找卡（ID 会撞车：比如 双倍 和 查验 都是 1）
@@ -919,42 +919,42 @@ end
 
 local function doCardAddByPath(path)
     local sub = getSub()
-    if not sub then return false, "找不到存档子系统" end
+    if not sub then return false, "save subsystem not found" end
     local card = findCardByPath(path)
-    if not card then return false, "找不到资产" end
+    if not card then return false, "asset not found" end
     local ok = pcall(function() sub:AddCurrentSkillItem(card) end)
     if ok then dumpCards() end
-    return ok, ok and nil or "AddCurrentSkillItem 失败"
+    return ok, ok and nil or "AddCurrentSkillItem failed"
 end
 
 -- 删除按"卡组下标"定位：卡组里是运行时副本，按 ID 找不到同一个对象
 local function doCardRemove(idx)
     local sub = getSub()
-    if not sub then return false, "找不到存档子系统" end
+    if not sub then return false, "save subsystem not found" end
     local arr = nil
     pcall(function() arr = sub.CurrentSkillItems end)
     local n = arrLen(arr)
     if not idx or idx < 1 or idx > n then
-        return false, string.format("下标超范围（当前 %d 张）", n)
+        return false, string.format("index out of range (%d cards now)", n)
     end
     local card = nil
     pcall(function() card = arr[idx] end)
-    if not card or not card:IsValid() then return false, "取不到该卡" end
+    if not card or not card:IsValid() then return false, "cannot get card" end
 
     local ok = pcall(function() sub:RemoveCurrentSkillItem(card) end)
     if ok then dumpCards() end
-    return ok, ok and nil or "RemoveCurrentSkillItem 失败"
+    return ok, ok and nil or "RemoveCurrentSkillItem failed"
 end
 
 -- 设置卡牌等级（rank 1~4）—— 已弃用：游戏里等级随醉酒度自动升降，不由存档 rank 决定
 local function doCardRank(id, rank)
     local sub = getSub()
-    if not sub then return false, "找不到存档子系统" end
+    if not sub then return false, "save subsystem not found" end
     if rank < 1 then rank = 1 end
     if rank > 4 then rank = 4 end
     local ok = pcall(function() sub:SetSkillRank(id, rank) end)
     if ok then dumpCards() end
-    return ok, ok and nil or "SetSkillRank 失败"
+    return ok, ok and nil or "SetSkillRank failed"
 end
 
 -- 试探加载：按命名规律枚举卡牌资产路径，看 pak 里到底有哪些（找不到就返回 nil）
@@ -994,7 +994,7 @@ local function scanCards()
 
     table.sort(lines)
     writeAtomic(BR.dir .. "/scan.txt",
-        "命中 " .. hit .. " 个\n" .. table.concat(lines, "\n"))
+        "hits: " .. hit .. "\n" .. table.concat(lines, "\n"))
 end
 
 -- 手牌里每张卡的 rank（游戏真正用来显示等级的地方）
@@ -1044,19 +1044,19 @@ local LastErr = ""
 
 local function doSetCoin(v)
     local sub = getSub()
-    if not sub then return false, "未找到存档子系统（可能还在标题画面）" end
+    if not sub then return false, "save subsystem not found (still on title screen?)" end
     if try(function() sub:SetCoin(v) end) then return true end
     if setInt(sub, "CurrentCoins", v) then return true end
-    return false, "SetCoin 失败"
+    return false, "SetCoin failed"
 end
 
 -- 蜡烛 = 剩余生命数（LP）：游戏里上限 3，喝吐一次减 1
 local function doSetLP(v)
     local sub = getSub()
-    if not sub then return false, "找不到存档子系统" end
+    if not sub then return false, "save subsystem not found" end
     if try(function() sub:SetLP(v) end) then return true end
     if setInt(sub, "CurrentLP", v) then return true end
-    return false, "SetLP 失败"
+    return false, "SetLP failed"
 end
 
 -- 画面上的血条读的是百分比字段，光改 AlcoholCurrent 不会刷新，所以两个都写
@@ -1088,7 +1088,7 @@ end
 local function doSetAlcoholMax(v)
     local sub = getSub()
     local pst = getStatuses()
-    if not sub and not pst then return false, "找不到对象" end
+    if not sub and not pst then return false, "target not found" end
     if sub then
         try(function() sub:SetAlcoholMax(v) end)
         setInt(sub, "CurrentAlcoholMax", v)
@@ -1104,21 +1104,21 @@ end
 
 local function doSetAlcoholCurrent(v)
     local pst = getStatuses()
-    if not pst then return false, "不在对局中" end
+    if not pst then return false, "not in a match" end
     setDrinkerAlcohol(pst, v)
     return true
 end
 
 local function doSetFamAlcohol(v)
     local _, fst = getStatuses()
-    if not fst then return false, "找不到对手" end
+    if not fst then return false, "opponent not found" end
     setDrinkerAlcohol(fst, v)
     return true
 end
 
 local function doSetFamAlcoholMax(v)
     local _, fst = getStatuses()
-    if not fst then return false, "找不到对手" end
+    if not fst then return false, "opponent not found" end
     try(function() fst:SetAlcoholMax(v) end)
     setInt(fst, "AlcoholMax", v)
     return true
@@ -1127,10 +1127,10 @@ end
 -- 改单杯度数：每只杯子的 DrinkData 都是游戏单独复制的副本，改它只影响这一杯
 local function doSetGlassValue(slot, value)
     local glasses = getGlasses()
-    if not glasses or #glasses == 0 then return false, "场上没有杯子" end
+    if not glasses or #glasses == 0 then return false, "no glasses on board" end
 
     local it = glasses[slot]
-    if not it then return false, "序号超范围（当前 " .. #glasses .. " 杯）" end
+    if not it then return false, "slot out of range (" .. #glasses .. " glasses)" end
 
     local ok = pcall(function() it.dd.Alcohol = value end)
     -- 一并改掉派生字段，避免游戏读的是结算后的值
@@ -1138,7 +1138,7 @@ local function doSetGlassValue(slot, value)
     pcall(function() it.dd.FinalAlcohol = value end)
     pcall(function() it.dd.ResultAlcohol = value end)
 
-    if not ok then return false, "写入失败" end
+    if not ok then return false, "write failed" end
     return true
 end
 
@@ -1286,8 +1286,8 @@ local function writeState()
     if not BR then return false end
     local sub = getSub()
     local pst, fst = getStatuses()
-    -- 进对局后清掉"不在对局中"这类过期错误，否则 UI 会一直挂着旧提示
-    if LastErr == "不在对局中" and pst then LastErr = "" end
+    -- 进对局后清掉"not in a match"这类过期错误，否则 UI 会一直挂着旧提示
+    if LastErr == "not in a match" and pst then LastErr = "" end
     local board, boardDbg = getBoardInfo()
     local lines = {
         "seq=" .. tostring(LastSeq),
@@ -1432,10 +1432,10 @@ end)
 
 reg("bcs_lp", function(p)
     local v = argNum(p, 1, nil)
-    if not v then return "用法: bcs_lp <n>  （蜡烛=剩余生命，默认上限 3）" end
+    if not v then return "usage: bcs_lp <n>  (candles = remaining lives, default max 3)" end
     local ok, err = doSetLP(v)
     if not ok then return err end
-    return string.format("蜡烛 -> %d", v)
+    return string.format("candles -> %d", v)
 end)
 
 reg("bcs_amax", function(p)
@@ -1464,49 +1464,49 @@ end)
 reg("bcs_board", function()
     writeBoardDump()
     local list = getBoardDrinks()
-    if not list then return "台面上没有酒杯（不在选酒阶段？）" end
-    local out = { string.format("台面 %d 杯：", #list) }
+    if not list then return "no glasses on board (not in drink-selection phase?)" end
+    local out = { string.format("board: %d glasses", #list) }
     for i, d in ipairs(list) do
         local info = drinkInfo(d)
         local digit, rawIdx = drinkDigit(d)
-        out[#out + 1] = string.format("  #%d 显示=%s (材质Index=%s, 数据Alcohol=%d, Final=%d, Result=%d)",
+        out[#out + 1] = string.format("  #%d shown=%s (material Index=%s, data Alcohol=%d, Final=%d, Result=%d)",
             i, tostring(digit or "?"), tostring(rawIdx or "-"), info.a, info.f, info.r)
     end
-    return table.concat(out, "\n") .. "\n明细已写入 bridge/board_dump.txt"
+    return table.concat(out, "\n") .. "\nfull detail written to bridge/board_dump.txt"
 end)
 
 reg("bcs_setglass", function(p)
     local slot = argNum(p, 1, nil)
     local v = argNum(p, 2, nil)
-    if not slot or not v then return "用法: bcs_setglass <1-3> <度数>" end
+    if not slot or not v then return "usage: bcs_setglass <1-3> <degrees>" end
     local ok, err = doSetGlassValue(slot, v)
     if not ok then return err end
-    return string.format("第 %d 杯度数 -> %d", slot, v)
+    return string.format("glass %d degrees -> %d", slot, v)
 end)
 
 reg("bcs_scan", function()
     ScanDone = false
     scanCards()
-    return "扫描完成，结果见 bridge/scan.txt"
+    return "scan done, see bridge/scan.txt"
 end)
 
 reg("bcs_card_add", function(p)
     local id = argNum(p, 1, nil)
-    if not id then return "用法: bcs_card_add <SkillItemID>" end
+    if not id then return "usage: bcs_card_add <SkillItemID>" end
     local ok, err = doCardAdd(id)
-    return ok and string.format("已加入卡组: id=%d", id) or err
+    return ok and string.format("added to deck: id=%d", id) or err
 end)
 
 reg("bcs_card_remove", function(p)
     local idx = argNum(p, 1, nil)
-    if not idx then return "用法: bcs_card_remove <卡组下标>" end
+    if not idx then return "usage: bcs_card_remove <deck index>" end
     local ok, err = doCardRemove(idx)
-    return ok and string.format("已移出卡组: 第 %d 张", idx) or err
+    return ok and string.format("removed from deck: #%d", idx) or err
 end)
 
 reg("bcs_card_dump", function()
     dumpCards()
-    return "已写入 bridge/cards_dump.txt"
+    return "written to bridge/cards_dump.txt"
 end)
 
 reg("bcs_cards", function()
