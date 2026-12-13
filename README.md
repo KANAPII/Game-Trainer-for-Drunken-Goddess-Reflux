@@ -41,6 +41,8 @@ PUKEY_GODDESS_SHOT_TRICK\
 
 ### 2. 安装本修改器
 
+到release页面获取 BCS_Trainer.zip 和 ui.zip，解压它们
+
 把 `BCS_Trainer` 整个文件夹放到：
 
 ```
@@ -51,9 +53,7 @@ PUKEY_GODDESS_SHOT_TRICK\
 
 ```
 ...\Binaries\Win64\ue4ss\Mods\BCS_Trainer\
-├── scripts\main.lua
-└── UI\BCS_Trainer.exe
-
+└── scripts\main.lua
 ```
 
 ### 3. 启用 mod
@@ -67,8 +67,7 @@ BCS_Trainer : 1
 ### 4. 使用
 
 1. 启动游戏；
-2. 双击 `Mods\BCS_Trainer\UI\` 里的 `BCS_Trainer.exe`；
-3. 等左上角状态变绿 —— 显示 `已连接 · 对局中` 就通了。
+2. 双击`wpf_ui.exe`；
 
 输入数字后按 **回车**（或点别处）即可生效。
 
